@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#29211c">
+    <title>ROSAIRE — Document review</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to review queue</a>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#main" aria-label="ROSAIRE home">
+          <span class="brand-mark" aria-hidden="true">RS</span>
+          <span class="brand-name">ROSAIRE</span>
+        </a>
+
+        <div class="workspace-label">Operations</div>
+        <nav class="primary-nav">
+          <a class="nav-item active" href="#queue" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">▤</span>
+            <span>Review queue</span>
+            <span class="nav-count" id="navReviewCount">0</span>
+          </a>
+          <a class="nav-item" href="#activity">
+            <span class="nav-icon" aria-hidden="true">◷</span>
+            <span>Activity</span>
+          </a>
+          <a class="nav-item" href="#controls">
+            <span class="nav-icon" aria-hidden="true">◇</span>
+            <span>Controls</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-rule"></div>
+          <div class="workspace-profile">
+            <span class="profile-initials" aria-hidden="true">RO</span>
+            <span>
+              <strong>ROSAIRE demo</strong>
+              <small>Synthetic workspace</small>
+            </span>
+          </div>
+        </div>
+      </aside>
+
+      <main id="main" class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Operations</span><span aria-hidden="true">/</span><strong>Document review</strong></div>
+          <div class="topbar-actions">
+            <span class="demo-indicator"><span class="status-dot"></span>Local demo</span>
+            <button class="text-button" id="resetButton" type="button">Reset sample queue</button>
+          </div>
+        </header>
+
+        <section class="page-heading" aria-labelledby="pageTitle">
+          <div>
+            <p class="date-line" id="todayLabel">Workflow review</p>
+            <h1 id="pageTitle">Review documents</h1>
+            <p class="heading-copy">Resolve exceptions and approve records for a controlled export.</p>
+          </div>
+          <button class="export-button" id="exportButton" type="button" disabled>
+            <span aria-hidden="true">↓</span>
+            <span>Export approved CSV</span>
+            <span class="export-count" id="exportCount">0</span>
+          </button>
+        </section>
+
+        <section class="demo-notice" aria-label="Prototype notice">
+          <span class="notice-mark" aria-hidden="true">i</span>
+          <p><strong>Synthetic records only.</strong> Decisions stay in this browser. No AI model, customer data, accounting system, payment, or external message is connected.</p>
+        </section>
+
+        <section class="summary-strip" aria-label="Queue summary">
+          <div class="summary-item">
+            <span class="summary-label">Needs review</span>
+            <strong id="statReview">0</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Exceptions</span>
+            <strong id="statExceptions">0</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Approved for export</span>
+            <strong id="statApproved">0</strong>
+          </div>
+          <div class="summary-item summary-note">
+            <span class="summary-label">Approval policy</span>
+            <strong>Human review required</strong>
+          </div>
+        </section>
+
+        <section class="work-area" id="queue" aria-label="Document review workspace">
+          <div class="queue-panel">
+            <div class="queue-toolbar">
+              <div class="queue-title-group">
+                <h2>Documents</h2>
+                <span class="record-total" id="recordTotal">0 records</span>
+              </div>
+              <label class="search-box">
+                <span class="sr-only">Search documents or suppliers</span>
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input id="searchInput" type="search" placeholder="Search documents" autocomplete="off">
+              </label>
+            </div>
+
+            <div class="filter-row" role="group" aria-label="Filter documents">
+              <button class="filter-chip selected" type="button" data-filter="all" aria-pressed="true">All</button>
+              <button class="filter-chip" type="button" data-filter="review" aria-pressed="false">Needs review</button>
+              <button class="filter-chip" type="button" data-filter="exceptions" aria-pressed="false">Exceptions</button>
+              <button class="filter-chip" type="button" data-filter="approved" aria-pressed="false">Approved</button>
+              <button class="filter-chip" type="button" data-filter="hold" aria-pressed="false">On hold</button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="document-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Document</th>
+                    <th scope="col">Supplier</th>
+                    <th scope="col">Received</th>
+                    <th scope="col" class="amount-heading">Amount</th>
+                    <th scope="col">Check</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="queueBody"></tbody>
+              </table>
+              <div class="empty-state" id="emptyState" hidden>
+                <span class="empty-mark" aria-hidden="true">—</span>
+                <strong>No documents match</strong>
+                <p>Change the filter or search for another record.</p>
+              </div>
+            </div>
+
+            <div class="queue-footer">
+              <span id="queueFooterText">Showing sample records</span>
+              <span class="footer-lock"><span aria-hidden="true">◇</span> Export requires approval</span>
+            </div>
+          </div>
+
+          <aside class="detail-panel" aria-label="Selected document details" aria-live="polite">
+            <div class="detail-header">
+              <div class="detail-heading-copy">
+                <p class="detail-kicker">Selected record</p>
+                <h2 id="detailTitle">Choose a document</h2>
+                <p id="detailSubtitle" class="detail-subtitle">Select a row to review its details.</p>
+              </div>
+              <span id="detailStatus" class="status-pill status-review">Needs review</span>
+            </div>
+
+            <div class="source-preview" aria-label="Synthetic source preview">
+              <div class="paper-sheet">
+                <div class="paper-topline"><span class="paper-symbol">RS</span><span class="paper-stamp">SYNTHETIC</span></div>
+                <div class="paper-lines">
+                  <span class="paper-line long"></span>
+                  <span class="paper-line medium"></span>
+                  <span class="paper-gap"></span>
+                  <span class="paper-line short"></span>
+                  <span class="paper-line long"></span>
+                  <span class="paper-line medium"></span>
+                </div>
+                <div class="paper-total"><span>Document total</span><strong id="previewAmount">—</strong></div>
+              </div>
+              <div class="source-caption"><span class="source-icon" aria-hidden="true">▧</span><span id="sourceCaption">Synthetic document record</span></div>
+            </div>
+
+            <section class="detail-section" aria-labelledby="extractedHeading">
+              <div class="section-heading">
+                <h3 id="extractedHeading">Extracted details</h3>
+                <span class="confidence-label" id="confidenceLabel">— confidence</span>
+              </div>
+              <dl class="field-list">
+                <div><dt>Supplier</dt><dd id="fieldSupplier">—</dd></div>
+                <div><dt>Invoice number</dt><dd id="fieldInvoice">—</dd></div>
+                <div><dt>Purchase order</dt><dd id="fieldPurchaseOrder">—</dd></div>
+                <div><dt>Invoice date</dt><dd id="fieldDate">—</dd></div>
+                <div><dt>Currency</dt><dd id="fieldCurrency">—</dd></div>
+              </dl>
+            </section>
+
+            <section class="validation-section" aria-labelledby="validationHeading">
+              <div class="section-heading">
+                <h3 id="validationHeading">Validation</h3>
+                <span id="validationCount" class="validation-count">0 checks</span>
+              </div>
+              <p id="validationSummary" class="validation-summary">Select a record to see its checks.</p>
+              <ul id="exceptionList" class="exception-list"></ul>
+              <div class="comparison-row">
+                <span>Invoice total</span><strong id="invoiceAmount">—</strong>
+              </div>
+              <div class="comparison-row comparison-secondary">
+                <span>Purchase order total</span><strong id="purchaseOrderAmount">—</strong>
+              </div>
+            </section>
+
+            <section class="review-section" aria-labelledby="reviewHeading">
+              <div class="section-heading">
+                <h3 id="reviewHeading">Reviewer decision</h3>
+                <span class="human-mark"><span aria-hidden="true">●</span> Human gate</span>
+              </div>
+              <label class="note-label" for="reviewerNote">Review note <span id="noteRequirement">Optional</span></label>
+              <textarea id="reviewerNote" rows="2" placeholder="Add context for this decision"></textarea>
+              <p class="decision-hint" id="decisionHint">Approval only adds this synthetic record to the local CSV queue.</p>
+              <div class="decision-actions">
+                <button class="approve-button" id="approveButton" type="button" disabled>Approve for CSV</button>
+                <button class="hold-button" id="holdButton" type="button" disabled>Hold</button>
+              </div>
+            </section>
+
+            <section class="activity-section" id="activity" aria-labelledby="activityHeading">
+              <div class="section-heading">
+                <h3 id="activityHeading">Recent activity</h3>
+                <span class="activity-count" id="activityCount">0 events</span>
+              </div>
+              <ol id="activityList" class="activity-list"></ol>
+            </section>
+          </aside>
+        </section>
+
+        <footer class="page-footer" id="controls">
+          <span>ROSAIRE · Global workflow prototype</span>
+          <span>Sample actions remain in this browser</span>
+        </footer>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
