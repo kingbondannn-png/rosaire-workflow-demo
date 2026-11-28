@@ -1,4 +1,9 @@
+
 # ROSAIRE workflow pilot demo
+
+**Live demo:** [Open the ROSAIRE document review workflow](https://kingbondannn-png.github.io/rosaire-workflow-demo/).
+
+> Prototype only: all records are synthetic. The demo makes no AI/OCR calls and connects to no customer or accounting systems.
 
 A browser-only interaction demo for the ROSAIRE document exception workflow.
 
@@ -15,7 +20,7 @@ This is a prototype, not production software. It contains synthetic records only
 
 Reviewer notes remain in local browser storage. Formula-like notes are escaped before CSV export so spreadsheet software treats them as text.
 
-Open `index.html` in a modern browser. No packages, build step, server, or external font download is required.
+For a local copy, open `index.html` in a modern browser. No packages, build step, server, or external font download is required.
 
 ## Five-minute discovery walkthrough
 
